@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated staff user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "ClinicAccess": {
+      "title": "ClinicAccess",
+      "description": "User-scoped index of clinics the staff member belongs to",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["doctor", "nurse", "receptionist"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "clinicName", "role", "createdAt", "updatedAt"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Outpatient clinic details, working hours, and notification configuration",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "slotDurationMinutes": { "type": "number" },
+        "workingDays": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "openTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "closeTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "defaultChannel": { "type": "string", "enum": ["whatsapp", "viber", "sms"] },
+        "smsFallbackEnabled": { "type": "boolean" },
+        "confirmationTemplate": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "reminderTemplate": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "queueTemplate": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "specialty",
+        "address",
+        "phone",
+        "slotDurationMinutes",
+        "workingDays",
+        "openTime",
+        "closeTime",
+        "defaultChannel",
+        "smsFallbackEnabled",
+        "confirmationTemplate",
+        "reminderTemplate",
+        "queueTemplate",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Authorized clinic staff member with RBAC role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["doctor", "nurse", "receptionist"] },
+        "title": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "disabled"] },
+        "inviteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "title", "status", "inviteId", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Pending or accepted staff invitation to join a clinic",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["doctor", "nurse", "receptionist"] },
+        "title": { "type": "string", "maxLength": 100 },
+        "invitedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "clinicName", "email", "fullName", "role", "title", "invitedByUid", "status", "createdAt", "updatedAt"]
+    },
+    "Provider": {
+      "title": "Provider",
+      "description": "Doctor available on the clinic appointment schedule",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roomLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "specialty", "roomLabel", "active", "createdAt", "updatedAt"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Patient demographic and front-desk registration record",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dateOfBirth": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "gender": { "type": "string", "enum": ["female", "male", "other", "prefer_not_to_say"] },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "preferredChannel": { "type": "string", "enum": ["whatsapp", "viber", "sms"] },
+        "email": { "type": "string", "maxLength": 160 },
+        "emergencyContact": { "type": "string", "maxLength": 160 },
+        "reasonForVisit": { "type": "string", "maxLength": 300 },
+        "lastVisitDate": { "type": "string", "maxLength": 20 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "dateOfBirth", "gender", "phone", "preferredChannel", "email", "emergencyContact", "reasonForVisit", "lastVisitDate", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "ClinicalRecord": {
+      "title": "ClinicalRecord",
+      "description": "Restricted clinical history and vitals accessible only to doctors and nurses",
+      "type": "object",
+      "properties": {
+        "allergies": { "type": "string", "maxLength": 400 },
+        "chronicConditions": { "type": "string", "maxLength": 500 },
+        "currentMedications": { "type": "string", "maxLength": 500 },
+        "clinicalNotes": { "type": "string", "maxLength": 2000 },
+        "bp": { "type": "string", "maxLength": 20 },
+        "tempC": { "type": "string", "maxLength": 10 },
+        "pulseBpm": { "type": "string", "maxLength": 10 },
+        "spo2": { "type": "string", "maxLength": 10 },
+        "weightKg": { "type": "string", "maxLength": 10 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["allergies", "chronicConditions", "currentMedications", "clinicalNotes", "bp", "tempC", "pulseBpm", "spo2", "weightKg", "updatedByUid", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled outpatient appointment",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "patientPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "preferredChannel": { "type": "string", "enum": ["whatsapp", "viber", "sms"] },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "timeSlot": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "visitType": { "type": "string", "enum": ["consultation", "follow_up", "procedure", "walk_in"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["scheduled", "checked_in", "in_consultation", "completed", "cancelled", "no_show"] },
+        "queueEntryId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "patientName", "patientPhone", "preferredChannel", "providerId", "providerName", "date", "timeSlot", "visitType", "reason", "status", "queueEntryId", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "QueueEntry": {
+      "title": "QueueEntry",
+      "description": "Same-day outpatient queue ticket",
+      "type": "object",
+      "properties": {
+        "queueNumber": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "sequenceNumber": { "type": "number" },
+        "queueDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "patientPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "preferredChannel": { "type": "string", "enum": ["whatsapp", "viber", "sms"] },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "isWalkIn": { "type": "boolean" },
+        "priority": { "type": "string", "enum": ["standard", "priority"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "roomLabel": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["checked_in", "waiting", "called", "in_consultation", "completed", "cancelled"] },
+        "checkedInTime": { "type": "string", "maxLength": 10 },
+        "calledTime": { "type": "string", "maxLength": 10 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["queueNumber", "sequenceNumber", "queueDate", "patientId", "patientName", "patientPhone", "preferredChannel", "providerId", "providerName", "appointmentId", "isWalkIn", "priority", "reason", "roomLabel", "status", "checkedInTime", "calledTime", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "VisitSummary": {
+      "title": "VisitSummary",
+      "description": "Operational visit summary restricted to doctors and nurses",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "visitDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "chiefComplaint": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "vitalsSnapshot": { "type": "string", "maxLength": 240 },
+        "visitNotes": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "followUpInstructions": { "type": "string", "maxLength": 800 },
+        "nextFollowUpDate": { "type": "string", "maxLength": 10 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "patientName", "providerId", "providerName", "visitDate", "chiefComplaint", "vitalsSnapshot", "visitNotes", "followUpInstructions", "nextFollowUpDate", "recordedByUid", "recordedByName", "createdAt", "updatedAt"]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Message notification dispatch log across WhatsApp, Viber, and SMS fallback",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "recipientPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "channel": { "type": "string", "enum": ["whatsapp", "viber", "sms"] },
+        "fallbackChannel": { "type": "string", "enum": ["sms", "none"] },
+        "templateType": { "type": "string", "enum": ["confirmation", "reminder", "queue_update", "custom"] },
+        "messageBody": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["sent", "failed", "fallback_sent"] },
+        "failureReason": { "type": "string", "maxLength": 240 },
+        "sentByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sentByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "patientName", "recipientPhone", "channel", "fallbackChannel", "templateType", "messageBody", "status", "failureReason", "sentByUid", "sentByName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile isolated to the owner"
+    },
+    "/users/{userId}/clinicAccess/{clinicId}": {
+      "schema": { "$ref": "#/entities/ClinicAccess" },
+      "description": "Clinics accessible to this user"
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Email-based staff invitations to clinics"
+    },
+    "/clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/Clinic" },
+      "description": "Clinic configuration and working hours"
+    },
+    "/clinics/{clinicId}/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Authorized clinic staff with role-based permissions"
+    },
+    "/clinics/{clinicId}/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/Provider" },
+      "description": "Consulting doctors on the clinic schedule"
+    },
+    "/clinics/{clinicId}/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "Patient demographic and contact registry"
+    },
+    "/clinics/{clinicId}/patients/{patientId}/clinical/{docId}": {
+      "schema": { "$ref": "#/entities/ClinicalRecord" },
+      "description": "Restricted medical history and vitals (doctors and nurses only)"
+    },
+    "/clinics/{clinicId}/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Scheduled appointments for the clinic"
+    },
+    "/clinics/{clinicId}/queue/{queueId}": {
+      "schema": { "$ref": "#/entities/QueueEntry" },
+      "description": "Real-time daily OPD queue"
+    },
+    "/clinics/{clinicId}/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/VisitSummary" },
+      "description": "Restricted patient visit summaries (doctors and nurses only)"
+    },
+    "/clinics/{clinicId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationLog" },
+      "description": "WhatsApp, Viber, and SMS fallback notification history"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Meridian OPD",
+  "description": "Outpatient department management app for clinics, patient registration, daily scheduling, real-time queues, and WhatsApp/Viber/SMS notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
